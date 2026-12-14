@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study Hub</title>
+<meta name="claude:search" content="A study app for high school and university students. Paste study materials and switch between them, get AI-written multiple-choice tests on the key points, make flashcards, plan a reading schedule with deadlines, run a focus timer, sketch diagrams on a drawing canvas, and collect ideas on sticky notes. Saved in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f3ee;--sf:#fffdf9;--ink:#22244a;--mu:#6c6f8f;--ln:#ddd8cc;--ac:#3d3fb8;--aci:#fff;--hi:#ffe66d;--ok:#1d7a4e;--bad:#b3412f;
+--n1:#ffe9a8;--n2:#cfeee0;--n3:#d9e4ff;--n4:#ffd9d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14152b;--sf:#1d1f3d;--ink:#eceaff;--mu:#9a9cc4;--ln:#33365f;--ac:#8e90ff;--aci:#14152b;--ok:#5fd39b;--bad:#ff8f7a}}
+:root[data-theme="dark"]{--bg:#14152b;--sf:#1d1f3d;--ink:#eceaff;--mu:#9a9cc4;--ln:#33365f;--ac:#8e90ff;--aci:#14152b;--ok:#5fd39b;--bad:#ff8f7a}
+html{color-scheme:light dark}*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:680px;margin:0 auto;padding:22px 16px 56px}
+h1{font-family:Georgia,serif;font-size:2rem;margin:0 0 12px}h1 mark{background:var(--hi);color:#22244a;padding:0 .25em;border-radius:3px}
+h2{font-size:1.05rem;margin:22px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.chips button{flex:none;padding:6px 12px;font:inherit;font-size:.9rem;color:var(--ink);background:var(--sf);border:1.5px solid var(--ln);border-radius:999px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav{display:flex;overflow-x:auto;border-bottom:2px solid var(--ln);margin-bottom:18px}
+nav button{flex:none;padding:10px 12px;font:inherit;font-weight:600;color:var(--mu);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+section[hidden]{display:none}
+input,textarea,select{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--sf);border:1.5px solid var(--ln);border-radius:8px;margin-bottom:8px}
+textarea{resize:vertical;min-height:110px}
+input[type=color]{width:46px;height:38px;padding:2px;margin:0}input[type=range]{padding:0;margin:0;width:110px}
+.btn{padding:10px 16px;font:inherit;font-weight:600;color:var(--aci);background:var(--ac);border:0;border-radius:8px;cursor:pointer}
+.btn.g{color:var(--ink);background:transparent;border:1.5px solid var(--ln)}.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.c{justify-content:center}.mu{color:var(--mu)}
+.empty{padding:22px 0;text-align:center;color:var(--mu)}
+.read{white-space:pre-wrap;padding:16px;background:var(--sf);border:1.5px solid var(--ln);border-radius:6px;font-family:Georgia,serif;font-size:1.05rem;line-height:1.7;max-height:60vh;overflow:auto}
+.clock{font-family:Georgia,serif;font-size:5rem;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.card{min-height:160px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;margin:12px 0;font-family:Georgia,serif;font-size:1.3rem;background:var(--sf);border:1.5px solid var(--ln);border-radius:6px;cursor:pointer;word-break:break-word}
+.card.b{border-color:var(--ac)}
+.list{list-style:none;padding:0;margin:10px 0 0}.list li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.list li span{flex:1;word-break:break-word}.list li.done span{text-decoration:line-through;color:var(--mu)}.list li.late span:last-child{color:var(--bad);font-weight:600}
+.list input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ac)}
+.x{padding:2px 8px;font-size:1.2rem;color:var(--mu);background:none;border:0;cursor:pointer}
+.q{padding:14px;margin-bottom:12px;background:var(--sf);border:1.5px solid var(--ln);border-radius:8px}.q p{margin:0 0 8px;font-weight:600}
+.q .o{display:block;width:100%;text-align:left;margin-bottom:6px;padding:9px 12px;font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--ln);border-radius:8px;cursor:pointer}
+.q .o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}.q .o.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.q small{display:block;margin-top:6px;color:var(--mu)}
+canvas{width:100%;height:min(60vh,480px);display:block;background:var(--sf);border:1.5px solid var(--ln);border-radius:8px;touch-action:none;margin-top:10px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.note{position:relative;padding:14px 12px;min-height:100px;color:#22244a;border-radius:3px;box-shadow:2px 3px 0 rgba(0,0,0,.12);word-break:break-word}.note .x{position:absolute;top:0;right:0;color:#22244a}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.book{position:relative;height:min(70vh,560px);perspective:1800px;touch-action:pan-y}
+.book .pg{position:absolute;inset:0}
+.pg{background:var(--sf);color:var(--ink);border:1.5px solid var(--ln);border-radius:4px 10px 10px 4px;padding:20px 22px 34px;overflow:auto;font-family:Georgia,serif;line-height:1.7;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:left center;box-shadow:inset 8px 0 12px -8px rgba(0,0,0,.25)}
+.pg.fl{transition:transform .9s cubic-bezier(.5,0,.3,1);z-index:2;box-shadow:6px 0 24px rgba(0,0,0,.35)}
+.pg img{max-width:100%;height:auto;display:block;margin:8px auto}
+.pg table{border-collapse:collapse}.pg td,.pg th{border:1px solid var(--ln);padding:4px 8px}
+.pn{position:absolute;right:14px;bottom:8px;font:600 .8rem system-ui;color:var(--mu)}
+.vs .pg{position:relative;margin-bottom:14px;overflow:visible}
+@media (prefers-reduced-motion:reduce){.pg.fl{transition:none}}
+.pg mark{background:var(--hi);color:#22244a;padding:0 2px;border-radius:2px}
+#draw.fs{position:fixed;inset:0;z-index:50;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+#draw.fs canvas{flex:1;height:auto;min-height:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Study <mark>Hub</mark></h1>
+<div class="chips" id="chips" aria-label="Your study materials"></div>
+<nav role="tablist" id="tabs">
+<button data-t="mat" aria-selected="true">Materials</button><button data-t="test" aria-selected="false">Test me</button><button data-t="cards" aria-selected="false">Flashcards</button><button data-t="plan" aria-selected="false">Schedule</button><button data-t="focus" aria-selected="false">Focus</button><button data-t="draw" aria-selected="false">Draw</button><button data-t="ideas" aria-selected="false">Ideas</button>
+</nav>
+
+<section id="mat">
+<input id="mt" placeholder="Title, e.g. Cell biology ch. 3" aria-label="Material title">
+<label class="mu" for="mf">Add a file (PDF, Word .docx, text, or an image)</label>
+<input id="mf" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm,.csv,image/*">
+<p class="mu" id="mfs" style="margin:0 0 8px">Web links can't be opened from this page. Paste the article text below instead.</p>
+<textarea id="mx" placeholder="Or paste your notes, chapter or article here" aria-label="Material text"></textarea>
+<button class="btn" id="madd">Save material</button>
+<input id="wf" type="search" placeholder="Find a word in this material" aria-label="Find a word in this material" style="margin-top:14px">
+<div id="fres"></div>
+<div id="reader"></div>
+</section>
+
+<section id="test" hidden>
+<p class="mu" id="tinfo"></p>
+<div class="row"><select id="tstyle" aria-label="Question style" style="flex:2"><option value="random">Random questions (default)</option><option value="exam">Standardized exam style</option></select><select id="tn" aria-label="Number of questions" style="flex:1"><option value="5">5 questions</option><option value="10">10 questions</option><option value="15">15 questions</option></select></div>
+<select id="tboard" aria-label="Exam type" hidden><option value="a general school exam">General school exam</option><option value="the SAT or ACT">SAT / ACT</option><option value="AP (Advanced Placement)">AP</option><option value="IB (International Baccalaureate)">IB</option><option value="GCSE or A-level">GCSE / A-level</option><option value="WAEC or NECO">WAEC / NECO</option></select>
+<div class="row"><button class="btn" id="tgo">Make a test from this material</button></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">AI provider settings</summary>
+<p class="mu" style="margin:8px 0">Choose the AI that reviews your material and writes the test. Your key stays on this device and is sent only to the provider you choose. External providers need an internet connection.</p>
+<select id="prov" aria-label="AI provider"><option value="builtin">Built-in Claude (only inside claude.ai)</option><option value="openai">OpenAI-compatible (OpenAI, Groq, OpenRouter...)</option><option value="anthropic">Anthropic Claude (your API key)</option><option value="gemini">Google Gemini (your API key)</option></select>
+<input id="pbase" placeholder="Base URL, e.g. https://api.openai.com/v1" aria-label="Base URL">
+<input id="pmodel" placeholder="Model name" aria-label="Model name">
+<input id="pkey" type="password" placeholder="API key" aria-label="API key" autocomplete="off">
+<div class="row"><button class="btn g" id="psave">Save settings</button><span class="mu" id="pnote"></span></div></details>
+<p id="tstat" class="mu"></p><div id="tq"></div>
+</section>
+
+<section id="cards" hidden>
+<div id="study"></div>
+<h2>Add a card to this material</h2>
+<input id="cf" placeholder="Front: question or term" aria-label="Front"><textarea id="cb" style="min-height:70px" placeholder="Back: answer" aria-label="Back"></textarea>
+<button class="btn" id="cadd">Add card</button><ul class="list" id="clist"></ul>
+</section>
+
+<section id="plan" hidden>
+<input id="pt" placeholder="e.g. Read pages 40-65, or Essay deadline" aria-label="Task">
+<div class="row"><input id="pd" type="date" aria-label="Date" style="flex:1"><select id="pm" aria-label="Material" style="flex:1"></select></div>
+<button class="btn" id="padd">Add to schedule</button><ul class="list" id="plist"></ul>
+</section>
+
+<section id="focus" hidden>
+<div class="row c"><button class="btn g" data-m="focus" aria-pressed="true">Study 25 min</button><button class="btn g" data-m="break" aria-pressed="false">Break 5 min</button></div>
+<div class="clock" id="clock">25:00</div>
+<div class="row c"><button class="btn" id="go">Start</button><button class="btn g" id="rs">Reset</button></div>
+<p class="mu" style="text-align:center" id="ses"></p>
+</section>
+
+<section id="draw" hidden>
+<div class="row"><input type="color" id="col" value="#3d3fb8" aria-label="Pen color"><input type="range" id="sz" min="1" max="24" value="3" aria-label="Pen size"><button class="btn g" id="er" aria-pressed="false">Eraser</button><button class="btn g" id="clr">Clear</button><button class="btn g" id="fit" aria-pressed="false">Fit to screen</button></div>
+<canvas id="cv" aria-label="Drawing area"></canvas>
+</section>
+
+<section id="ideas" hidden>
+<input id="it" placeholder="Topic (optional)" aria-label="Topic"><textarea id="ix" style="min-height:70px" placeholder="Write an idea or question" aria-label="Idea"></textarea>
+<button class="btn" id="iadd">Add sticky note</button><div class="board" id="board"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+let S={mats:[],cur:null,cards:[],ideas:[],plan:[],sessions:0,day:new Date().toDateString()};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("sh2")||"{}"))}catch(e){}
+if(S.day!==new Date().toDateString()){S.sessions=0;S.day=new Date().toDateString()}
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("sh2",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
+const idbGet=async()=>{const d=await idb();return new Promise(ok=>{const q=d.transaction("kv").objectStore("kv").get("S");q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})};
+const save=()=>{idb().then(d=>d.transaction("kv","readwrite").objectStore("kv").put(S,"S")).catch(()=>{})};
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const cur=()=>S.mats.find(m=>m.id===S.cur)||null;
+const delBtn=(label,fn)=>{const x=el("button","x","\u00d7");x.setAttribute("aria-label",label);x.onclick=fn;return x};
+
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+ ["mat","test","cards","plan","focus","draw","ideas"].forEach(i=>$(i).hidden=i!==t);
+ if(t==="draw")initCanvas()};
+
+/* Materials */
+function drawChips(){const c=$("chips");c.innerHTML="";
+ if(!S.mats.length){c.appendChild(el("span","mu","No materials yet. Paste one below."));return}
+ S.mats.forEach(m=>{const b=el("button","",m.title);b.setAttribute("aria-pressed",m.id===S.cur);
+  b.onclick=()=>{S.cur=m.id;queue=[];flipped=false;$("tq").innerHTML="";$("tstat").textContent="";save();drawAll()};c.appendChild(b)})}
+let pending=null,pg=0,lastId=null,rm="h",busy=false,fq="";
+function hl(root,q){if(!q)return;const ql=q.toLowerCase(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{const s=n.nodeValue,sl=s.toLowerCase();let k=sl.indexOf(ql);if(k<0)return;const f=document.createDocumentFragment();let last=0;
+  while(k>=0){f.append(s.slice(last,k));const mk=document.createElement("mark");mk.textContent=s.slice(k,k+q.length);f.append(mk);last=k+q.length;k=sl.indexOf(ql,last)}
+  f.append(s.slice(last));n.replaceWith(f)})}
+function runFind(){const m=cur(),o=$("fres");o.innerHTML="";fq=$("wf").value.trim();
+ if(!m||!fq){drawReader();return}
+ const P=m.pages||[],q=fq.toLowerCase();let tot=0;const hits=[];
+ P.forEach((p,i)=>{const s=p.t.toLowerCase();let c=0,k=s.indexOf(q);const first=k;while(k>=0){c++;k=s.indexOf(q,k+q.length)}
+  if(c){tot+=c;hits.push([i,c,p.t.slice(Math.max(0,first-25),first+q.length+35).replace(/\s+/g," ")])}});
+ o.appendChild(el("p","mu",tot?tot+(tot===1?" match on ":" matches on ")+hits.length+(hits.length===1?" page. Tap one to open it.":" pages. Tap one to open it."):"No matches found."));
+ hits.slice(0,40).forEach(h=>{const b=el("button","btn g","Page "+(h[0]+1)+" ("+h[1]+"): ..."+h[2]+"...");b.style.cssText="display:block;width:100%;text-align:left;margin-bottom:6px;font-weight:400";
+  b.onclick=()=>{pg=h[0];drawReader();if(rm==="v"){const t=document.querySelector('.vs [data-i="'+h[0]+'"]');if(t)t.scrollIntoView({behavior:"smooth"})}};o.appendChild(b)});
+ drawReader()}
+let ft=null;$("wf").oninput=()=>{clearTimeout(ft);ft=setTimeout(runFind,250)};
+const CFG={ALLOWED_TAGS:["p","h1","h2","h3","h4","h5","h6","ul","ol","li","strong","em","b","i","u","br","img","table","thead","tbody","tr","td","th","blockquote","sub","sup"],ALLOWED_ATTR:["src","alt"]};
+const textToHtml=t=>t.split(/\n+/).filter(s=>s.trim()).map(s=>{const p=document.createElement("p");p.textContent=s;return p.outerHTML}).join("");
+function paginate(html){const doc=new DOMParser().parseFromString(html,"text/html"),out=[];let h="",t="",w=0;
+ [...doc.body.children].forEach(n=>{const len=n.textContent.length+((n.tagName==="IMG"||n.querySelector("img"))?700:0);
+  if(w+len>1400&&h){out.push({h:h,t:t});h="";t="";w=0}h+=n.outerHTML;t+=n.textContent+"\n";w+=len});
+ if(h)out.push({h:h,t:t});return out}
+function pageEl(P,i){const d=el("div","pg");if(window.DOMPurify)d.innerHTML=DOMPurify.sanitize(P[i].h,CFG);else d.textContent=P[i].t;d.dataset.i=i;hl(d,fq);d.appendChild(el("div","pn",(i+1)+" / "+P.length));return d}
+function readerBody(r,m){
+ const P=m.pages||(m.pages=paginate(textToHtml(m.text)));
+ if(lastId!==m.id){pg=0;lastId=m.id}if(pg>=P.length)pg=Math.max(0,P.length-1);
+ if(!P.length){r.appendChild(el("p","empty","This material has no pages."));return}
+ const ctl=el("div","ctl"),pv=el("button","btn g","Previous"),nx=el("button","btn g","Next"),tg=el("button","btn g",rm==="h"?"Switch to vertical":"Switch to horizontal");
+ tg.onclick=()=>{rm=rm==="h"?"v":"h";drawReader()};
+ const gt=el("span","mu","Page "),gi=el("input"),of=el("span","mu"," of "+P.length);gi.type="number";gi.min=1;gi.max=P.length;gi.value=pg+1;gi.setAttribute("aria-label","Go to page number");gi.style.cssText="width:76px;margin:0";
+ const jump=()=>{const n=parseInt(gi.value,10);if(!n||n<1||n>P.length){gi.value=pg+1;return}
+  if(rm==="v"){const t=document.querySelector('.vs [data-i="'+(n-1)+'"]');if(t)t.scrollIntoView({behavior:"smooth"});pg=n-1}
+  else if(Math.abs(n-1-pg)===1)flip(n-1-pg);else if(n-1!==pg){pg=n-1;drawReader()}};gi.onchange=jump;
+ if(rm==="v"){ctl.append(gt,gi,of,tg);r.appendChild(ctl);const w=el("div","vs");P.forEach((_,i)=>w.appendChild(pageEl(P,i)));r.appendChild(w);return}
+ const book=el("div","book");book.appendChild(pageEl(P,pg));
+ const flip=d=>{const n=pg+d;if(busy||n<0||n>=P.length)return;busy=true;
+  const top=pageEl(P,d>0?pg:n);top.classList.add("fl");book.innerHTML="";book.appendChild(pageEl(P,d>0?n:pg));book.appendChild(top);
+  if(d<0)top.style.transform="rotateY(-180deg)";void top.offsetWidth;
+  requestAnimationFrame(()=>{top.style.transform=d>0?"rotateY(-180deg)":"rotateY(0deg)"});
+  setTimeout(()=>{pg=n;busy=false;drawReader()},950)};
+ pv.onclick=()=>flip(-1);nx.onclick=()=>flip(1);pv.disabled=pg===0;nx.disabled=pg===P.length-1;
+ let x0=null;book.onpointerdown=e=>{x0=e.clientX};book.onpointerup=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(dx<-60)flip(1);else if(dx>60)flip(-1)};
+ ctl.append(pv,gt,gi,of,nx,tg);r.appendChild(ctl);r.appendChild(book)}
+function drawReader(){const r=$("reader");r.innerHTML="";const m=cur();
+ if(!m){r.appendChild(el("p","empty","Your pasted material appears here for reading."));return}
+ r.appendChild(el("h2","",m.title));readerBody(r,m);
+ const d=el("button","btn g","Delete this material");d.style.marginTop="10px";
+ d.onclick=()=>{S.mats=S.mats.filter(k=>k.id!==m.id);S.cards=S.cards.filter(k=>k.mid!==m.id);S.cur=S.mats.length?S.mats[0].id:null;save();drawAll()};r.appendChild(d)}
+$("mf").onchange=async e=>{const f=e.target.files[0],st=$("mfs");if(!f)return;st.textContent="Reading "+f.name+"...";
+ try{const n=f.name.toLowerCase();let t="",pend=null;
+  if(f.type.startsWith("image/")){pend=[{h:'<img src="'+await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})+'" alt="Image">',t:""}]}
+  else if(n.endsWith(".pdf")){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+   const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+   pend=[];for(let i=1;i<=d.numPages;i++){const pj=await d.getPage(i);const tx=(await pj.getTextContent()).items.map(x=>x.str).join(" ");const vp=pj.getViewport({scale:1.3});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pj.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;pend.push({h:'<img src="'+c.toDataURL("image/jpeg",0.6)+'" alt="Page '+i+'">',t:tx});t+=tx+"\n\n"}}
+  else if(n.endsWith(".docx")){const hh=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value;pend=paginate(hh);t=pend.map(p=>p.t).join("\n")}
+  else if(/\.html?$/.test(n)){t=new DOMParser().parseFromString(await f.text(),"text/html").body.textContent}
+  else t=await f.text();
+  t=t.replace(/\n{3,}/g,"\n\n").trim();if(!t&&!pend)throw 0;pending=pend?{pages:pend,text:t}:null;
+  $("mx").value=t;if(!$("mt").value.trim())$("mt").value=f.name.replace(/\.[^.]+$/,"");
+  st.textContent="Loaded "+f.name+". Check the text below, then save it."
+ }catch(err){st.textContent="Couldn't read that file. Scanned PDFs have no text to extract. Try a text-based file or paste the text."}
+ e.target.value=""};
+$("madd").onclick=()=>{const t=$("mt").value.trim(),x=$("mx").value.trim();if(!t||(!x&&!(pending&&pending.pages.length)))return;
+ const pages=(pending&&pending.text===x)?pending.pages:paginate(textToHtml(x));pending=null;const m={id:Date.now(),title:t,text:x,pages:pages};S.mats.push(m);S.cur=m.id;$("mt").value="";$("mx").value="";save();drawAll()};
+
+/* AI test */
+let AI={p:window.claude?"builtin":"openai",base:"https://api.openai.com/v1",model:"",key:""};
+try{AI=Object.assign(AI,JSON.parse(localStorage.getItem("sh2ai")||"{}"))}catch(e){}
+const PH={openai:"gpt-4o-mini",anthropic:"claude-sonnet-5-5",gemini:"gemini-2.5-flash",builtin:""};
+function drawAI(){$("prov").value=AI.p;$("pbase").value=AI.base;$("pmodel").value=AI.model;$("pkey").value=AI.key;
+ $("pbase").hidden=AI.p!=="openai";const ext=AI.p!=="builtin";$("pmodel").hidden=!ext;$("pkey").hidden=!ext;$("pmodel").placeholder="Model name, e.g. "+(PH[AI.p]||"")}
+$("prov").onchange=()=>{AI.p=$("prov").value;drawAI()};
+$("psave").onclick=()=>{AI.base=$("pbase").value.trim();AI.model=$("pmodel").value.trim();AI.key=$("pkey").value.trim();
+ try{localStorage.setItem("sh2ai",JSON.stringify(AI))}catch(e){}$("pnote").textContent="Saved on this device.";drawAI()};
+$("tstyle").onchange=()=>{$("tboard").hidden=$("tstyle").value!=="exam"};
+function buildPrompt(){const n=$("tn").value;
+ return $("tstyle").value==="exam"?"You are an experienced examiner writing a standardized exam in the style of "+$("tboard").value+". From the study material below, write "+n+" multiple-choice questions with 4 options each. Use formal exam wording, test understanding and application as well as recall, and order them from easier to harder. Write original questions, not copies of real past papers.":
+  "You are a strict but fair teacher. From the study material below, pick the "+n+" most important points, in a random mix of topics and difficulty, and write one multiple-choice question for each, with 4 options."}
+function parseQs(t){return JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1))}
+async function askAI(prompt){const c=AI,model=c.model||PH[c.p];
+ if(c.p==="builtin"){const s=window.claude?await claude.use("sample"):null;if(!s)throw new Error("builtin");return await s.json(prompt,{cache:false})}
+ let r,j,txt;
+ if(c.p==="openai"){r=await fetch(c.base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+c.key},body:JSON.stringify({model:model,messages:[{role:"user",content:prompt}]})});
+  if(!r.ok)throw new Error("provider answered "+r.status);j=await r.json();txt=j.choices[0].message.content}
+ else if(c.p==="anthropic"){r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:model,max_tokens:4000,messages:[{role:"user",content:prompt}]})});
+  if(!r.ok)throw new Error("provider answered "+r.status);j=await r.json();txt=j.content.map(x=>x.text||"").join("")}
+ else{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  if(!r.ok)throw new Error("provider answered "+r.status);j=await r.json();txt=j.candidates[0].content.parts.map(p=>p.text||"").join("")}
+ return parseQs(txt)}
+function errMsg(e){const m=(e&&(e.message||e.code))||"";
+ if(m==="builtin")return"The built-in AI only works inside claude.ai. Choose another provider in AI provider settings.";
+ if(/fetch|network/i.test(m)&&window.claude)return"Other AI providers can't be reached from inside claude.ai. They work in the Android app.";
+ return"Couldn't make a test"+(m?" ("+m+")":"")+". Check your provider settings and internet connection, then try again."}
+$("tgo").onclick=async()=>{const m=cur(),st=$("tstat"),box=$("tq");
+ if(!m||!m.text.trim()){st.textContent="Pick a material that has text first.";return}
+ st.textContent="Reading your material and picking the key points...";box.innerHTML="";
+ try{
+  
+  const qs=await askAI(buildPrompt()+" Reply with ONLY a JSON array like [{\"q\":\"question\",\"options\":[\"a\",\"b\",\"c\",\"d\"],\"answer\":0,\"why\":\"one-sentence explanation\"}] where answer is the index of the correct option.\n\nMATERIAL:\n"+m.text.slice(0,12000),{cache:false});
+  if(!Array.isArray(qs)||!qs.length)throw 0;
+  let done=0,score=0;st.textContent="Pick one answer per question.";
+  qs.forEach((q,i)=>{const d=el("div","q");d.appendChild(el("p","",(i+1)+". "+q.q));let got=false;
+   q.options.forEach((o,j)=>{const b=el("button","o",o);b.onclick=()=>{if(got)return;got=true;
+    d.querySelectorAll(".o").forEach((x,k)=>{if(k===q.answer)x.classList.add("ok");else if(k===j)x.classList.add("no")});
+    d.appendChild(el("small","",q.why||""));done++;if(j===q.answer)score++;
+    if(done===qs.length)st.textContent="Score: "+score+" / "+qs.length};d.appendChild(b)});box.appendChild(d)})
+ }catch(e){st.textContent=errMsg(e)}};
+
+/* Flashcards (per material) */
+let queue=[],flipped=false;
+function drawStudy(){const b=$("study");b.innerHTML="";const m=cur();
+ if(!m){b.appendChild(el("p","empty","Add a material first, then make cards for it."));return}
+ const cs=S.cards.filter(c=>c.mid===m.id);
+ if(!cs.length){b.appendChild(el("p","empty","No cards for this material yet."));return}
+ if(!queue.length){const w=el("div","row c");const s=el("button","btn","Study "+cs.length+(cs.length===1?" card":" cards"));
+  s.onclick=()=>{queue=cs.map(c=>c.id);flipped=false;drawStudy()};w.appendChild(s);b.appendChild(w);return}
+ const c=S.cards.find(x=>x.id===queue[0]);const d=el("div","card"+(flipped?" b":""),flipped?c.back:c.front);
+ d.tabIndex=0;d.setAttribute("role","button");const f=()=>{flipped=!flipped;drawStudy()};d.onclick=f;
+ d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}};b.appendChild(d);
+ b.appendChild(el("p","mu",queue.length+" left. Tap the card to flip it."));
+ if(flipped){const a=el("button","btn g","Review again"),g=el("button","btn","Got it");
+  a.onclick=()=>{queue.push(queue.shift());flipped=false;drawStudy()};g.onclick=()=>{queue.shift();flipped=false;drawStudy()};
+  const r=el("div","row");r.append(g,a);b.appendChild(r)}}
+function drawClist(){const u=$("clist");u.innerHTML="";const m=cur();if(!m)return;
+ S.cards.filter(c=>c.mid===m.id).forEach(c=>{const li=el("li");li.appendChild(el("span","",c.front));
+  li.appendChild(delBtn("Delete card",()=>{S.cards=S.cards.filter(k=>k.id!==c.id);queue=queue.filter(i=>i!==c.id);save();drawStudy();drawClist()}));u.appendChild(li)})}
+$("cadd").onclick=()=>{const m=cur(),f=$("cf").value.trim(),b=$("cb").value.trim();if(!m||!f||!b)return;
+ S.cards.push({id:Date.now(),mid:m.id,front:f,back:b});$("cf").value="";$("cb").value="";save();drawStudy();drawClist()};
+
+/* Schedule */
+function drawPlan(){const sel=$("pm");sel.innerHTML="";sel.appendChild(new Option("No material",""));
+ S.mats.forEach(m=>sel.appendChild(new Option(m.title,m.id)));if(S.cur)sel.value=S.cur;
+ const u=$("plist");u.innerHTML="";const today=new Date().toISOString().slice(0,10);
+ if(!S.plan.length){u.appendChild(el("p","empty","Plan what to read and when."));return}
+ [...S.plan].sort((a,b)=>(a.date||"9").localeCompare(b.date||"9")).forEach(p=>{
+  const li=el("li",p.done?"done":(p.date&&p.date<today?"late":""));
+  const cb=el("input");cb.type="checkbox";cb.checked=p.done;cb.setAttribute("aria-label","Done: "+p.text);cb.onchange=()=>{p.done=cb.checked;save();drawPlan()};
+  const mt=S.mats.find(m=>m.id==p.mid);const s=el("span","",p.text+(mt?" ("+mt.title+")":""));
+  li.append(cb,s,el("span","mu",p.date||""),delBtn("Delete task",()=>{S.plan=S.plan.filter(k=>k.id!==p.id);save();drawPlan()}));u.appendChild(li)})}
+$("padd").onclick=()=>{const t=$("pt").value.trim();if(!t)return;
+ S.plan.push({id:Date.now(),text:t,date:$("pd").value,mid:$("pm").value,done:false});$("pt").value="";save();drawPlan()};
+
+/* Focus timer */
+const LEN={focus:1500,break:300};let mode="focus",left=1500,tm=null;
+function clock(){$("clock").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+ $("go").textContent=tm?"Pause":"Start";$("ses").textContent=S.sessions+(S.sessions===1?" study session":" study sessions")+" finished today."}
+const stop=()=>{clearInterval(tm);tm=null};
+function setMode(m){stop();mode=m;left=LEN[m];document.querySelectorAll("#focus [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));clock()}
+$("go").onclick=()=>{if(tm){stop();clock();return}
+ tm=setInterval(()=>{left--;if(left<=0){const f=mode==="focus";if(f){S.sessions++;save()}setMode(f?"break":"focus")}else clock()},1000);clock()};
+$("rs").onclick=()=>setMode(mode);
+document.querySelectorAll("#focus [data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+/* Drawing */
+let cv,cx,pen=false,erase=false,ready=false;
+function initCanvas(){if(ready)return;ready=true;cv=$("cv");const r=devicePixelRatio||1;
+ cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;cx=cv.getContext("2d");cx.scale(r,r);cx.lineCap="round";cx.lineJoin="round";
+ const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ cv.onpointerdown=e=>{pen=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);
+  cx.globalCompositeOperation=erase?"destination-out":"source-over";cx.strokeStyle=$("col").value;cx.lineWidth=erase?$("sz").value*3:$("sz").value;cx.lineTo(x+.01,y);cx.stroke()};
+ cv.onpointermove=e=>{if(!pen)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke()};
+ cv.onpointerup=cv.onpointercancel=()=>{pen=false}}
+$("er").onclick=()=>{erase=!erase;$("er").setAttribute("aria-pressed",erase)};
+function fitCanvas(){if(!ready)return;const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ const t=document.createElement("canvas");t.width=cv.width;t.height=cv.height;t.getContext("2d").drawImage(cv,0,0);
+ cv.width=w*r;cv.height=h*r;cx=cv.getContext("2d");cx.setTransform(r,0,0,r,0,0);cx.lineCap="round";cx.lineJoin="round";cx.drawImage(t,0,0,t.width/r,t.height/r)}
+$("fit").onclick=()=>{const on=!$("draw").classList.contains("fs");$("draw").classList.toggle("fs",on);$("fit").setAttribute("aria-pressed",on);$("fit").textContent=on?"Exit full screen":"Fit to screen";document.body.style.overflow=on?"hidden":"";requestAnimationFrame(fitCanvas)};
+addEventListener("resize",()=>{if(ready)fitCanvas()});
+$("clr").onclick=()=>{if(cx)cx.clearRect(0,0,cv.width,cv.height)};
+
+/* Ideas */
+const NC=["var(--n1)","var(--n2)","var(--n3)","var(--n4)"];
+function drawBoard(){const b=$("board");b.innerHTML="";if(!S.ideas.length){b.appendChild(el("p","empty","Jot down your first idea."));return}
+ S.ideas.forEach(n=>{const d=el("div","note");d.style.background=NC[n.c%4];if(n.t){const s=el("b","",n.t);s.style.display="block";d.appendChild(s)}
+  d.appendChild(el("div","",n.x));d.appendChild(delBtn("Delete note",()=>{S.ideas=S.ideas.filter(k=>k.id!==n.id);save();drawBoard()}));b.appendChild(d)})}
+$("iadd").onclick=()=>{const x=$("ix").value.trim();if(!x)return;S.ideas.unshift({id:Date.now(),t:$("it").value.trim(),x:x,c:S.ideas.length});$("ix").value="";save();drawBoard()};
+
+function drawAll(){drawChips();runFind();drawStudy();drawClist();drawPlan();drawBoard();const m=cur();$("tinfo").textContent=m?"Testing on: "+m.title:"Add a material first."}
+if(!cur()&&S.mats.length)S.cur=S.mats[0].id;
+clock();drawAI();drawAll();idbGet().then(v=>{if(v&&v.mats){S=Object.assign(S,v);if(!cur()&&S.mats.length)S.cur=S.mats[0].id;drawAll()}}).catch(()=>{});
+</script>
+</body>
+</html>
